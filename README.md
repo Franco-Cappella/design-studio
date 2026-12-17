@@ -8,7 +8,7 @@ Hub de skills de diseño y frontend con un agente orquestador (`design-director`
 design-studio/
 ├── CLAUDE.md                     reglas del hub, tabla de ruteo y dueños por responsabilidad
 ├── skills-lock.json              origen, commit y hash de cada skill
-├── .mcp.json                     MCP chrome-devtools (medición en navegador)
+├── .mcp.json                     MCP chrome-devtools (medición) y taste-engine (referencias)
 ├── .claude/
 │   ├── settings.json             hook de impeccable (versionado)
 │   ├── agents/design-director.md agente orquestador
@@ -43,6 +43,7 @@ Para sacar un worktree cuando terminás: `git worktree remove repository/SmartLo
 
 - **Python 3** para el buscador de `ui-ux-pro-max` (`python .claude/skills/ui-ux-pro-max/scripts/search.py`, sin dependencias).
 - **Node / npx** para el MCP `chrome-devtools` (lo levanta `.mcp.json` la primera vez que se aprueba).
+- **Cuenta de Taste Labs** para el MCP `taste-engine`: en Claude Code, `/mcp` → `taste-engine` → iniciar sesión (abre el navegador; la cuenta gratis trae 200 créditos). Sin sesión, el hub funciona igual, sin referencias.
 - **Motor de impeccable:** el binario de `scripts/bin/` no se versiona. El wrapper `scripts/impeccable` lo baja y lo verifica por checksum la primera vez que corre.
 
 ## Skills incluidas
