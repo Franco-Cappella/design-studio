@@ -1,6 +1,6 @@
 ---
 tipo: proceso
-resumen: "Qué deja cada experimento, cómo se carga en las notas y cómo vuelve al hub."
+resumen: "Cómo entra lo que enseña un trabajo o un experimento, y cómo pasa a ser regla del hub."
 creado: 2026-12-30
 revisado: 2027-01-01
 tags:
@@ -8,25 +8,24 @@ tags:
 ---
 # Cómo se alimenta el cerebro
 
-Cada experimento deja algo y cada cambio al hub se prueba en el siguiente.
+## Al cerrar un trabajo
+Cuándo: «Anotar al cerrar», en el `CLAUDE.md` del hub.
+1. **Buscar si ya pasó**, también en ramas sin juntar: `git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'; git grep -i "<archivo o palabra>" $(git for-each-ref --format='%(refname)' refs/remotes/origin) -- cerebro/Hallazgos`. Si pasó, «Prueba» nombra esa nota, sin enlace.
+2. **Escribir** `Hallazgos/AAAA-MM-DD tema.md` con la plantilla Hallazgo: un archivo por trabajo, hasta tres hallazgos y 25 líneas. Si Franco corrige después, se actualiza ese archivo.
+3. **Sin claves, datos de clientes ni textos internos.** El proyecto se nombra por lo que es: «landing de un taller».
+4. **Subir** en un commit solo con ese archivo (`git commit -m "…" -- "<nota>"`), a la rama de la sesión o, desde main, a `hallazgos/<fecha-tema>`. Nunca a main.
 
-1. **Experimento:** se corre en su repo y deja una matriz o comparación con "Cuánto confiar".
-2. **Nota del experimento** en `Experimentos/`, con el commit que se leyó y qué quedó sin terminar.
-3. **Una nota por conclusión** en `Conclusiones/`, enlazada al experimento y a las herramientas que toca.
-4. **Cambios al hub:** se suman a [[Cambios propuestos a Design Studio]]. No se aplican de a uno: se juntan hasta cerrar el experimento.
-5. **Aplicar:** un mensaje a Claude Code con [[Cómo le pido trabajo a Claude Code]], revisado antes de mandarlo.
-6. **Probar:** el próximo experimento mide si el cambio mejoró algo. Lo que no se pudo probar va a [[Pruebas que faltan]].
+## De hallazgo a regla
+- **Se propone** un cambio, en el mensaje final, si el hallazgo aparece en dos trabajos, está `medido` o es una corrección de Franco. Dice qué regla reemplaza y cómo se prueba.
+- **Franco decide**, y se anota al final de «Cambio»: `aprobado` o `descartado`.
+- **Aprobado**, entra al hub y a «En prueba», en [[Pruebas que faltan]].
+- **En dos diseños donde aplicaba:** si no mejoró, se propone sacarla; si mejoró, dejarla fija y borrar su línea.
 
-**Dónde estamos (01/01/2027):** pasos 1 a 5 listos para el [[Experimento de landings completo]], ya cerrado. Los cambios están en main: ver [[Cambios propuestos a Design Studio]]. Sigue el 6: [[Repetir una inmersiva corta con la plantilla nueva]].
+## Al cerrar un experimento
+1. **Nota del experimento**, con el commit y `fuentes_leidas`. Lo que no se leyó no entra como conclusión.
+2. **Una nota por conclusión**, enlazada desde [[00 Inicio]]. Empieza en `hipótesis`; pasa a `confirmada` si otro experimento llega a lo mismo, a `en duda` si lo contradice y a `reemplazada` si otra la mejora.
+3. **Cambios al hub**, juntos en una decisión como [[Cambios propuestos a Design Studio]]. Siguen el mismo camino.
+4. **Revisar** con [[Revisión del cerebro]].
 
-## Cómo se carga cada experimento nuevo
-1. **Crear la nota** desde `Plantillas/`: Experimento, Conclusión, Decisión, Prueba pendiente, Herramienta o Referencia. En Obsidian, con «Insertar plantilla»; Claude Code copia el archivo y completa las propiedades.
-2. **Completar `fuentes_leidas`** en el experimento, con el commit. Lo que no se leyó no entra como conclusión.
-3. **Marcar la evidencia** de cada conclusión:
-   - `comprobado`: se verificó en el código o en los archivos del repo.
-   - `medido`: lo midió una prueba.
-   - `opinión`: una nota o un juicio.
-   - `inferido`: lo dedujo Claude y nadie lo probó.
-4. **Poner el estado:** empieza en `hipótesis`. Pasa a `confirmada` cuando otra oleada u otro experimento llega a lo mismo, a `en duda` si lo contradice y a `reemplazada` si otra nota la mejora.
-5. **Enlazarla** desde [[00 Inicio]]: Claude Code lee esas listas, no las vistas de Obsidian. Las vistas `Conclusiones` y `Pendientes` se llenan solas.
-6. **Revisar** con [[Revisión del cerebro]] antes de dar el experimento por cerrado.
+## Evidencia
+`comprobado`: se verificó en los archivos. `medido`: lo midió una prueba. `opinión`: nota, juicio o corrección de Franco. `inferido`: lo dedujo Claude.

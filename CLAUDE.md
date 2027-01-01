@@ -5,8 +5,9 @@ Este repositorio no tiene código de producto. Junta las skills de diseño y fro
 ## Dónde se trabaja
 
 - Todo cambio de código va dentro de `repository/<proyecto>` (por ejemplo `repository/SmartLot`). Nunca se crea código de producto en la raíz del hub.
-- Cada proyecto tiene su propio git. Los commits se hacen dentro de `repository/<proyecto>` y solo si el usuario los pide. El hub ignora el contenido de `repository/`.
+- Cada proyecto tiene su propio git. Los commits se hacen dentro de `repository/<proyecto>` y solo si el usuario los pide; la única excepción es la nota de "Anotar al cerrar". El hub ignora el contenido de `repository/`.
 - Antes de tocar un proyecto se leen, si existen: `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PRODUCT.md` y `docs/decisions/`. **Las reglas del proyecto ganan sobre las de cualquier skill**: stack, tokens, convenciones, idioma del copy y qué se pregunta antes.
+- Antes de una landing, una inmersiva o una pantalla nueva se leen las reglas en prueba, solo esa sección: `sed -n '/^## En prueba/,/^## Pendientes/p' "cerebro/Pendientes/Pruebas que faltan.md"`. El resto de `cerebro/` no se carga, salvo para buscar algo puntual.
 - Si el proyecto no tiene `PRODUCT.md`, se ofrece `/impeccable init` antes de una tarea de diseño grande (impeccable lo usa como contexto).
 - Si `repository/` está vacío o hay más de un proyecto y no queda claro cuál es, se pregunta.
 - Los scripts de las skills se corren desde la raíz del hub (sus rutas son relativas a ella), aunque se trabaje en `repository/<proyecto>`.
@@ -35,7 +36,7 @@ Para cualquier tarea de diseño o frontend se usa el agente `design-director` (`
 | Decisión de arquitectura o documentación | `documentation-and-adrs` |
 | La sesión pierde calidad o cambia de tarea | `context-engineering` |
 
-**Al cerrar cualquier tarea de UI:** una pasada de `impeccable` (audit; en landings e inmersivas, ver "Cierre de landings e inmersivas") y, si es React, `vercel-react-best-practices`. Si el MCP `chrome-devtools` está conectado y hay dev server, una medición con `a11y-debugging` (y `debug-optimize-lcp` si se tocó el hero o la carga). Después, los tests y el lint que pida el proyecto.
+**Al cerrar cualquier tarea de UI:** una pasada de `impeccable` (audit; en landings e inmersivas, ver "Cierre de landings e inmersivas") y, si es React, `vercel-react-best-practices`. Si el MCP `chrome-devtools` está conectado y hay dev server, una medición con `a11y-debugging` (y `debug-optimize-lcp` si se tocó el hero o la carga). Después, los tests y el lint que pida el proyecto. Lo último es "Anotar al cerrar".
 
 ### Dueños por responsabilidad
 
@@ -66,6 +67,15 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 - **Quién decide:** las referencias informan; la dirección la sigue tomando el dueño de la fila. Se toma de una referencia la paleta, la tipografía y el tono, nunca su nombre, su copy ni su layout calcado.
 - **Créditos:** solo búsquedas (1 crédito). Extracciones completas (20) y brand checks (10 o 30) se piden solo si el usuario lo autoriza en ese momento.
 - **Si no está conectado** (no aparecen sus herramientas), se sigue sin él y se avisa en una línea. Cómo conectarlo: ver `README.md`.
+
+### Anotar al cerrar
+
+Se deja una nota en `cerebro/Hallazgos/` solo si pasó algo de esto:
+- una regla, skill o plantilla del hub falló, faltó o se contradijo con otra;
+- el usuario corrigió algo que vale para otros proyectos;
+- una medición confirmó o desmintió una conclusión de `cerebro/` o una regla en prueba.
+
+Si no pasó nada, no hay nota. Un arreglo chico no pasa por este paso, salvo que el usuario corrija una regla. Lo que solo sirve para ese proyecto va en sus documentos. La escribe la sesión que cierra la tarea; el agente que hizo la pasada de impeccable solo le informa. Recién cuando hay algo para anotar se lee cómo: `cerebro/Cómo trabajo/Cómo se alimenta el cerebro.md`. Fuera de esa nota, un trabajo de diseño no cambia nada del hub.
 
 ### Agentes de apoyo
 

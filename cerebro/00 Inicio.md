@@ -1,6 +1,6 @@
 ---
 tipo: indice
-resumen: "Entrada al cerebro: qué leer antes de diseñar."
+resumen: "Entrada al cerebro: la lista de notas, para buscar algo puntual."
 creado: 2026-12-30
 revisado: 2027-01-01
 tags:
@@ -8,7 +8,7 @@ tags:
 ---
 # Design Studio · segundo cerebro
 
-Notas que Claude Code lee antes de diseñar en el hub `design-studio`. Cada nota es una idea; los enlaces las unen.
+Notas del hub `design-studio`. Antes de diseñar, Claude Code lee solo «En prueba», en [[Pruebas que faltan]]; el resto se busca cuando hace falta. Cada nota es una idea; los enlaces las unen.
 
 ## Cómo trabajo
 - [[Cómo le pido trabajo a Claude Code]]
@@ -29,6 +29,9 @@ Notas que Claude Code lee antes de diseñar en el hub `design-studio`. Cada nota
 - [[Que ande acá no prueba que ande en un equipo real]]
 - [[Cuándo vale la pena una inmersiva]]
 - [[Cuánto confiar en el experimento]]
+
+## Qué enseñó cada trabajo
+- Carpeta `Hallazgos/`, un archivo por trabajo. No se enlazan acá.
 
 ## Herramientas del hub
 - [[impeccable]] · [[design-director]] · [[taste-skill]] · [[ui-ux-pro-max]] · [[web-inmersiva]]

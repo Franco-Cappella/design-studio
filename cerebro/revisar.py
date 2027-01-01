@@ -13,6 +13,7 @@ ESTADOS = {
     "herramienta": {"en el hub", "en espera", "afuera"},
     "referencia": {"guardada", "usada"},
     "repos": {"revisado", "a revisar"},
+    "hallazgo": None,
     "proceso": None,
     "indice": None,
 }
@@ -42,6 +43,24 @@ def propiedades(texto):
         elif par:
             clave, datos[par[1]] = par[1], par[2].strip().strip("\"'")
     return datos
+
+
+def hallazgo(ruta, texto):
+    """Los hallazgos no van en ninguna lista: se revisa su formato."""
+    if not re.fullmatch(r"Hallazgos/\d{4}-\d\d-\d\d .+\.md", ruta.replace(os.sep, "/")):
+        yield "tiene que llamarse «Hallazgos/AAAA-MM-DD tema.md»"
+    if len(texto.splitlines()) > 25:
+        yield "pasa las 25 líneas"
+    partes = re.split(r"^## ", texto, flags=re.M)[1:]
+    if not 1 <= len(partes) <= 3:
+        yield f"tiene {len(partes)} hallazgos; van de uno a tres"
+    for i, parte in enumerate(partes, 1):
+        campos = dict(re.findall(r"^- \*\*(Regla|Prueba|Cambio):\*\*[ \t]*(\S.*)", parte, re.M))
+        for k in ("Regla", "Prueba", "Cambio"):
+            if k not in campos:
+                yield f"hallazgo {i}: falta «{k}»"
+        if "Prueba" in campos and re.match(r"\w*", campos["Prueba"].lstrip("`"))[0] not in EVIDENCIA:
+            yield f"hallazgo {i}: «Prueba» empieza con una de las cuatro evidencias"
 
 
 notas, archivos, errores, avisos = {}, set(), [], []
@@ -97,7 +116,9 @@ for base, (ruta, texto) in notas.items():
             avisos.append(f"{ruta}: {p['estado']} sin revisar hace {dias} días")
     if len(p.get("resumen") or "") > 200:
         avisos.append(f"{ruta}: el resumen pasa los 200 caracteres")
-    if base != "00 Inicio" and not any(base in s for b, s in salen.items() if b != base):
+    if tipo == "hallazgo":
+        errores += [f"{ruta}: {e}" for e in hallazgo(ruta, texto)]
+    elif base != "00 Inicio" and not any(base in s for b, s in salen.items() if b != base):
         errores.append(f"{ruta}: nota suelta, nadie la enlaza")
     lista = LISTA.get(tipo)
     if lista and base not in salen.get(lista, set()):

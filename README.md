@@ -7,6 +7,7 @@ Hub de skills de diseño y frontend con un agente orquestador (`design-director`
 ```
 design-studio/
 ├── CLAUDE.md                     reglas del hub, tabla de ruteo y dueños por responsabilidad
+├── cerebro/                      notas de Obsidian: lo aprendido, lo que está en prueba y los hallazgos
 ├── skills-lock.json              origen, commit y hash de cada skill
 ├── .mcp.json                     MCP chrome-devtools (medición en navegador)
 ├── .claude/
@@ -38,6 +39,27 @@ Para sacar un worktree cuando terminás: `git worktree remove repository/SmartLo
 - Abrir Claude Code en la raíz de `design-studio`.
 - Para tareas generales: "usá design-director para rediseñar el hero de SmartLot".
 - Para una skill puntual: llamarla por nombre (`/impeccable`, `/web-inmersiva`, `/ui-ux-pro-max`…).
+
+## Traer un hallazgo desde otro repo
+
+Pegar esto al final de una sesión que no corre en el hub:
+
+```
+Antes de cerrar: ¿este trabajo enseñó algo que sirva para otros proyectos de diseño? Cuenta solo si
+una regla, skill o plantilla falló, faltó o se contradijo con otra; si te corregí algo que vale para
+otros proyectos; o si una medición confirmó o desmintió una regla. Si no, respondé «Sin hallazgos».
+Si sí, devolvé un solo bloque de código, con hasta tres hallazgos. No cambies ni subas ningún archivo.
+No pongas claves, datos ni nombres de clientes, ni textos internos del proyecto.
+
+# Hallazgo para Design Studio
+Fecha y tema:
+## Qué pasó, en una frase
+- **Regla:** archivo y sección de la regla que toca, o «no existe»
+- **Prueba:** comprobado (se ve en el código), medido (lo midió una prueba), opinión (un juicio o una corrección mía) o inferido (nadie lo probó) · qué se vio
+- **Cambio:** qué cambiarías de la regla, o «ninguno» si se confirmó
+```
+
+Después, pegar el bloque en una sesión del hub y pedir «anotá este hallazgo».
 
 ## Requisitos
 
