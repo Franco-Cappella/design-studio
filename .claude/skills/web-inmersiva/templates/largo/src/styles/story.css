@@ -1,0 +1,12 @@
+/* Relato largo: textos fijos que se turnan. Solo cambia la opacidad: siguen en el documento para el lector de pantalla. */
+main:not([data-no3d="true"]) { padding-bottom: 100svh; } /* para que se llegue hasta el último punto del relato */
+main:not([data-no3d="true"]) .text {
+  position: fixed; inset: 0 0 auto; height: 100svh; overflow: hidden; pointer-events: none;
+  display: grid; align-items: center; padding: 4.5rem 6vw 2rem;
+  opacity: 0; transition: opacity 160ms linear;
+}
+main:not([data-no3d="true"]) .text[data-on] { opacity: 1; transition: opacity 320ms linear 120ms; } /* entra cuando el otro ya casi se fue */
+main:not([data-no3d="true"]) .text[data-on] > .panel { pointer-events: auto; }
+:root[data-placing] .text { transition: none !important; }
+main[data-no3d="true"] .text { padding: 1.5rem 6vw; }
+@media (max-width: 640px) { main:not([data-no3d="true"]) .text { align-items: end; padding: 4.5rem 1rem 1rem; } }

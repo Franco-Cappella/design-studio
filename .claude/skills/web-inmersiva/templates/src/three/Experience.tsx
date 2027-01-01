@@ -1,11 +1,12 @@
 // Chunk 3D: se carga con lazy() (en Next/Astro, solo en el cliente).
 // App no lo monta si tier === "static", no3d o todavía no se inicializó (initialized).
-import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { rig } from "../scroll/rig";
 import { useUI } from "../state/store";
 import { CameraRig } from "./CameraRig";
+import { Lights } from "./Lights";
+import { createMonitor } from "./monitor";
 import { palette } from "./palette";
 
 // Posprocesado en su propio chunk: solo en tier "high". En gama baja no se descarga ni se parsea.
@@ -32,16 +33,26 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+function QualityMonitor({ onSlow }: { onSlow: () => void }) {
+  const [isSlow] = useState(createMonitor);
+  useFrame((_, delta) => { if (isSlow(delta)) onSlow(); });
+  return null;
+}
+
 export default function Experience() {
   const tier = useUI((s) => s.tier);
+  const tierFixed = useUI((s) => s.tierFixed);
   const setTier = useUI((s) => s.setTier);
   const [ready, setReady] = useState(false);
+  const [maxDpr, setMaxDpr] = useState(2);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; // módulo solo de cliente
+  // Primero baja la densidad de píxeles, que se nota menos; después, el tier. No vuelve a subir: el cambio se nota más que la calidad.
+  const lower = () => { if (Math.min(devicePixelRatio, maxDpr) > 1.25) setMaxDpr(1.25); else setTier("low"); };
 
   return (
     <div className="stage" data-ready={ready} aria-hidden="true">
       <Canvas
-        dpr={tier === "high" ? [1, 2] : 1}
+        dpr={tier === "high" ? [1, maxDpr] : 1}
         frameloop={reduce ? "demand" : "always"}
         camera={{ fov: 40, near: 0.1, far: 100 }}
         // `gl` se lee una sola vez, al crear el contexto: no depende del tier.
@@ -49,14 +60,17 @@ export default function Experience() {
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
           // En celular el contexto WebGL se puede perder: se pasa a la versión estática.
-          gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); setTier("static"); }, { once: true });
+          // Al sacar el lienzo («Ver sin 3D»), R3F también lo suelta: eso no es una falla, y tiene que poder volver.
+          gl.domElement.addEventListener("webglcontextlost", (e) => {
+            if (!gl.domElement.isConnected) return;
+            e.preventDefault(); setTier("static");
+          });
         }}
       >
         <color attach="background" args={[palette.field]} />
-        <hemisphereLight args={["#ffffff", palette.shade, 1.2]} />
-        <directionalLight position={[5, 10, 4]} intensity={1.6} />
-        <PerformanceMonitor onDecline={() => setTier("low")} onIncline={() => setTier("high")}
-          flipflops={3} onFallback={() => setTier("low")} />
+        <Lights />
+        {/* Con reduced motion no se mide: se dibuja a pedido, y los cuadros espaciados parecerían lentitud. */}
+        {ready && tier === "high" && !tierFixed && !reduce && <QualityMonitor onSlow={lower} />}
         <Suspense fallback={null}>
           {/* escenas */}
           <FirstFrame onReady={() => setReady(true)} />

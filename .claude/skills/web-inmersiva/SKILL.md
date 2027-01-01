@@ -27,6 +27,8 @@ Si otra skill genérica dice algo distinto, gana esta en 3D, scroll y motion nar
 | Archivo | Cuándo se lee |
 |---|---|
 | `templates/src/` | Al armar la base del proyecto (fase 3 del flujo): código real, probado, que se copia y se adapta |
+| `templates/largo/` | Encima de `templates/src/`, cuando el relato pasa de 8 secciones |
+| `templates/pruebas/` | Al verificar: textos, shaders, movimiento, medidor e ida y vuelta sin 3D |
 | `references/codigo.md` | Junto con los templates: mapa de archivos, qué usa cada nivel, SSR, modo presentación |
 | `references/escenas.md` | Al construir escenas: patrones, shaders, modelos externos, Draco local, luz |
 | `references/errores.md` | Antes de escribir código 3D o de scroll, y cuando algo no se ve o se siente raro |
@@ -103,7 +105,7 @@ Cada sección se termina de punta a punta antes de pulir la siguiente.
 
 ## 5. Guion: mapa de secciones
 
-Se reduce el contenido a entre 5 y 8 momentos. Las landing pages y los relatos siguen el mismo esqueleto:
+Se reduce el contenido a entre 5 y 8 momentos. Si el relato de verdad necesita más, se usa el director largo (sección 7). Las landing pages y los relatos siguen el mismo esqueleto:
 
 1. **Gancho:** la promesa o la tesis sorprendente.
 2. **Problema:** la fricción o la creencia que se rechaza.
@@ -123,8 +125,8 @@ Se reduce el contenido a entre 5 y 8 momentos. Las landing pages y los relatos s
 | cuerpo | 1 a 3 oraciones cortas |
 | evidencia | dato o asset exacto de la fuente (o `TODO(contenido)`) |
 | movimiento | un verbo claro (desciende, orbita, se arma, se separa) |
-| `weight` | de 0.8 a 2.5 viewports de scroll |
-| CTA | solo en la última sección, salvo que el brief pida otra cosa (el hero puede llevar la misma CTA) |
+| `weight` | de 0.8 a 2.5 viewports de scroll (en el director largo, lo que pidan sus textos) |
+| CTA | en la última sección y, si suma, en el hero. Aparte va la barra fija (sección 10) |
 
 **Una sección = una idea = un encuadre de cámara.** Si necesita dos movimientos, se parte en dos. Se fusionan los argumentos repetidos: no cada párrafo merece una escena.
 
@@ -168,7 +170,7 @@ Se reduce el contenido a entre 5 y 8 momentos. Las landing pages y los relatos s
 Scroll del documento (nativo, suavizado por Lenis)
         │  lenis.on("scroll", ScrollTrigger.update)  ← gsap.ticker mueve lenis.raf (UN loop)
         ▼
-ScrollTrigger + useStoryTimeline  ──escribe──▶  rig (objeto mutable: cam, fx)
+ScrollTrigger + useStoryTimeline  ──escribe──▶  rig (objeto mutable: cam, light, fx)
         │                                            │ lee en useFrame
         ▼                                            ▼
 setSection() → zustand (discreto)            CameraRig + escenas R3F (Canvas, aria-hidden)
@@ -177,7 +179,9 @@ UI: nav, CTA, modos                          EffectComposer (renderiza el frame)
 ```
 
 **Reglas de oro:**
-1. **Hay un solo director:** solo `useStoryTimeline` escribe `rig`. Las escenas solo lo leen.
+1. **Hay un solo director:** solo `useStoryTimeline` escribe `rig`. Las escenas solo lo leen. Hay dos versiones y se elige una:
+   - **Corto (hasta 8 secciones, `templates/src/`):** un tween por sección, atado a su ScrollTrigger.
+   - **Largo (más de 8, `templates/largo/`):** una función pura, `storyAt(punto)`, que devuelve cámara, luz, efectos y texto. Bajar, volver o saltar dan siempre el mismo cuadro, y el punto se guarda para volver a él al recargar.
 2. **Hay un solo loop de scroll:** el `gsap.ticker` mueve Lenis. R3F no maneja el scroll ni crea `requestAnimationFrame`.
 3. **El suavizado se aplica una sola vez:** `scrub: true` en lo que mueve `rig`, y el amortiguado solo en `damp3`.
 4. **La capa DOM nunca importa `three` ni `@react-three/*`:** si lo hace, three.js entero entra al bundle principal (se midió: de 125 a 365 KB gzip). El 3D va en `lazy()` y se comunica con el DOM a través de `rig` (por ejemplo `rig.requestFrame`).
@@ -192,9 +196,10 @@ src/
   content/   site.ts (secciones) · sources.ts
   scroll/    smoothScroll.ts · useStoryTimeline.ts · rig.ts
   state/     store.ts
-  three/     Experience.tsx · Effects.tsx · CameraRig.tsx · InlineStage.tsx · draco.ts · palette.ts · scenes/*.tsx · shaders/
+  three/     Experience.tsx · monitor.ts · Effects.tsx · CameraRig.tsx · Lights.tsx · InlineStage.tsx · draco.ts · palette.ts · scenes/*.tsx · shaders/
   ui/        Section.tsx · Nav.tsx · Cta.tsx
   styles/    tokens.css · base.css · structure.css
+pruebas/     (al lado de src/)
 public/      models/ (+ CREDITS.md) · posters/ · textures/ · draco/ · hdri/ · fonts/
 ```
 
@@ -215,9 +220,9 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
 
 ## 9. Movimiento: dos registros que no se mezclan
 
-**A. Narrativo, ligado al scroll** (cámara, `fx`, revelado de títulos)
+**A. Narrativo, ligado al scroll** (cámara, `fx`, textos)
 - La cámara y los `fx` usan `scrub: true`, sin duración propia. Viajan con `power2.inOut` en la entrada y quedan quietos en la estadía.
-- Los revelados de contenido van de 0.6 a 1.0 s, con `power3.out` o `power4.out`, stagger de 0.08 a 0.12 s entre líneas y `toggleActions: "play none none reverse"`. Es contenido explicativo, por eso puede durar más que la interfaz.
+- **Textos: el scroll decide si un texto está, nunca cuánto se ve.** Entra y sale entero, con un fundido corto por tiempo (de 0.3 a 0.6 s; la salida, la mitad; el título puede entrar por líneas en ese mismo tiempo), y cada frase dura unos 400 px de scroll o más. Nunca lleva `scrub`.
 - Un solo momento orquestado por sección. No se aplica el mismo fade-up a todo, porque es la marca de sitio genérico.
 - El movimiento ambiental es sutil. Nunca se secuestra la rueda ni se fuerza un snapping. El scroll es siempre reversible.
 - En un mismo ScrollTrigger se usa `scrub` **o** `toggleActions`, nunca los dos (si están ambos, gana `scrub`).
@@ -225,7 +230,7 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
 
 **Efectos de texto (además de SplitText, y como mucho uno por sitio: es el momento audaz o no va):**
 - **Peso de una fuente variable:** `font-variation-settings: "wght" var(--wght, 400)` y se anima `"--wght"` con GSAP (con `scrub` si va ligado al scroll). Lo rasteriza la CPU, así que hay que limitarlo a 10–20 elementos activos a la vez, con stagger.
-- **Texto sobre una curva SVG:** se anima `attr: { startOffset: "100%" }` del `<textPath>` con `scrub` y `ease: "none"`. El `<svg>` lleva `role="img"`, un `<title>` y `aria-label` con el texto completo.
+- **Texto sobre una curva SVG:** se anima `attr: { startOffset }` del `<textPath>` por tiempo, con el texto siempre entero sobre la curva. El `<svg>` lleva `role="img"`, un `<title>` y `aria-label` con el texto completo.
 - **Scramble o máquina de escribir:** `ScrambleTextPlugin` o `TextPlugin` (gratis, igual que todos los plugins), nunca un loop hecho a mano. El texto final real va en un `<span class="sr-only">` y el animado lleva `aria-hidden="true"`, para que el lector de pantalla no lea letras sueltas. Nada de `aria-live="assertive"` en un efecto decorativo.
 - Con reduced motion, ninguno de estos efectos se ejecuta: el texto aparece en su estado final.
 
@@ -268,7 +273,9 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
 - [ ] Canvas con `aria-hidden` y cada figura descrita en el HTML.
 - [ ] Contraste de 4.5:1 en el texto y de 3:1 en el foco y los íconos. El color nunca es el único portador de significado.
 - [ ] Gráficos: SVG con `<title>` y una tabla equivalente.
-- [ ] 3D interactivo (si existe): cada objeto clickeable tiene un equivalente en HTML con foco de teclado. El `.stage` sigue con `pointer-events: none`, salvo en la zona interactiva.
+- [ ] **A mano siempre:** en un recorrido largo, la acción principal y «Ver sin 3D» están fijas en pantalla de principio a fin, también en vertical (`.bar`).
+- [ ] **Ninguna función desaparece por tamaño:** cambia de lugar o de forma, pero está.
+- [ ] 3D interactivo (si existe): cada objeto clickeable tiene un equivalente en HTML con foco de teclado. La pieza que se maneja contesta siempre: a arrastrar, a un toque y al teclado, también en los topes. El dedo en vertical sigue moviendo la página. El `.stage` sigue con `pointer-events: none`, salvo en la zona interactiva.
 - [ ] Áreas táctiles de 44×44 px y viewport sin bloquear el zoom.
 - [ ] El sitio se entiende y la CTA funciona con todo el movimiento apagado.
 
@@ -295,7 +302,9 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
   - `"static"` si no hay WebGL2 o el usuario activó el ahorro de datos.
   - `"low"` si el equipo tiene 2 GB de memoria o menos, o 2 núcleos o menos.
   - `"high"` en el resto.
-- **Durante la visita:** `PerformanceMonitor` baja a `"low"` (DPR 1, sin postprocesado) cuando el FPS cae, y sube de nuevo cuando se recupera (`flipflops={3}`). Si se pierde el contexto WebGL, se pasa a `"static"`.
+- **Durante la visita** mide `three/monitor.ts`, no `PerformanceMonitor` (ver `references/errores.md`). Si el promedio queda por debajo de 38 fps, baja el DPR a 1.25, y si no alcanza, el tier a `"low"` (DPR 1, sin postprocesado). No vuelve a subir, y con reduced motion no mide.
+- **Contexto WebGL perdido:** se pasa a `"static"`, salvo que el lienzo ya no esté en la página: ahí lo soltó R3F al tocar «Ver sin 3D», y tiene que poder volver.
+- **`?tier=high` o `?tier=low`** fija el tier. Es para las pruebas, que dibujan por software.
 - **`gl` se configura una sola vez:** el antialias es fijo (`true`) y no depende del tier. En el tier alto, el EffectComposer usa `multisampling={4}` solo con DPR 1.
 - **Descarga del 3D:** el chunk 3D se pide solo cuando `initialized` es verdadero (lo pone `initUIFromBrowser`) y el tier no es estático ni hay `?sin3d`. El postprocesado va en `three/Effects.tsx`, otro chunk, solo en tier alto.
 - **DPR:** como máximo 2.
@@ -316,7 +325,7 @@ Antes de escribir código 3D o de scroll, se repasa `references/errores.md`.
 
 ## 13. Verificación y entrega
 
-Nada se da por terminado sin el recorrido de `references/verificacion.md`: build y presupuestos, scroll hacia adelante y hacia atrás en celular y escritorio, las versiones del sitio, Core Web Vitals en perfil móvil, integridad del contenido, accesibilidad y una segunda mirada.
+Nada se da por terminado sin el recorrido de `references/verificacion.md`: build y presupuestos, las pruebas de `templates/pruebas/`, scroll hacia adelante y hacia atrás en celular y escritorio, las versiones del sitio, Core Web Vitals en perfil móvil, integridad del contenido, accesibilidad y una segunda mirada.
 
 ## 14. Skills de referencia (consultar sin contradecir esta)
 

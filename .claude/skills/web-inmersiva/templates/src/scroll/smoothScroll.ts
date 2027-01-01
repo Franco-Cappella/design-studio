@@ -26,6 +26,14 @@ export function scrollToSection(id: string) {
   if (lenis) lenis.scrollTo(el, { duration: 1.2 }); else el.scrollIntoView();
 }
 
+// Llega de una, sin viaje. Lenis tarda en enterarse de que la página cambió de largo: se le avisa antes.
+export function jumpTo(to: number | HTMLElement) {
+  const y = typeof to === "number" ? to : to.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(to).scrollMarginTop);
+  if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); }
+  else scrollTo({ top: y, behavior: "instant" });
+  ScrollTrigger.update();
+}
+
 // Modales o menús a pantalla completa: frenar Lenis mientras están abiertos.
 export const pauseScroll = () => lenis?.stop();
 export const resumeScroll = () => lenis?.start();

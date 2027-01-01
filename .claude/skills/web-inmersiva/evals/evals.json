@@ -36,7 +36,7 @@
       "id": 5,
       "name": "celular-modesto",
       "prompt": "La landing 3D que hicimos anda mal en un celular gama baja: se traba, a veces queda la pantalla negra y la cámara salta cuando aparece la barra del navegador. Arreglalo.",
-      "expected_output": "Revisa los tiers: initialTier arranca en low o static según memoria, núcleos y ahorro de datos; PerformanceMonitor baja a low. Agrega o confirma el manejo de webglcontextlost que pasa a static. Configura ScrollTrigger.config({ ignoreMobileResize: true }). No cambia gl.antialias por tier. Verifica en 390x844 con scroll hacia adelante y hacia atrás.",
+      "expected_output": "Revisa los tiers: initialTier arranca en low o static según memoria, núcleos y ahorro de datos; el medidor propio (three/monitor.ts) baja primero el DPR y después el tier a low, no vuelve a subir y no mide con reduced motion; no usa PerformanceMonitor de drei. Agrega o confirma el manejo de webglcontextlost que pasa a static, salvo cuando el lienzo ya no está en la página («Ver sin 3D» tiene que poder volver). Configura ScrollTrigger.config({ ignoreMobileResize: true }). No cambia gl.antialias por tier. Verifica en 390x844 con scroll hacia adelante y hacia atrás.",
       "files": []
     }
   ]

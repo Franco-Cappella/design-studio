@@ -4,13 +4,20 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useRef, type CSSProperties } from "react";
 import type { Section as SectionData } from "../content/site";
-import { useUI } from "../state/store";
+import { isFlat, useUI } from "../state/store";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
+// El scroll decide si el texto está; el tiempo, cómo entra. Sale en la mitad de lo que tarda en entrar.
+const appear = (trigger: Element): ScrollTrigger.Vars => ({
+  trigger, start: "top 60%",
+  onEnter: (self) => self.animation?.timeScale(1).play(),
+  onLeaveBack: (self) => self.animation?.timeScale(2).reverse(),
+});
+
 export function Section({ s, i }: { s: SectionData; i: number }) {
   const ref = useRef<HTMLElement>(null);
-  const no3d = useUI((st) => st.no3d);
+  const flat = useUI(isFlat);
   const Heading = i === 0 ? "h1" : "h2"; // el hero lleva el único h1 de la página
 
   useGSAP(() => {
@@ -30,7 +37,7 @@ export function Section({ s, i }: { s: SectionData; i: number }) {
       if (reduce) {
         gsap.from([title, ...reveals], {
           autoAlpha: 0, duration: 0.3, ease: "none",
-          scrollTrigger: { trigger: root, start: "top 60%", toggleActions: "play none none reverse" },
+          scrollTrigger: appear(root),
         });
         return;
       }
@@ -38,16 +45,16 @@ export function Section({ s, i }: { s: SectionData; i: number }) {
       if (title) SplitText.create(title, {
         type: "lines", mask: "lines", autoSplit: true,          // aria: "auto" por defecto
         onSplit: (self) => gsap.from(self.lines, {               // devolver el tween → se resincroniza al re-partir
-          yPercent: 110, duration: 0.9, ease: "power4.out", stagger: 0.09,
-          scrollTrigger: { trigger: root, start: "top 60%", toggleActions: "play none none reverse" },
+          yPercent: 110, duration: 0.5, ease: "power4.out", stagger: 0.06,
+          scrollTrigger: appear(root),
         }),
       });
       gsap.from(reveals, {
-        autoAlpha: 0, y: 24, duration: 0.8, ease: "power3.out", stagger: 0.08,
-        scrollTrigger: { trigger: root, start: "top 50%", toggleActions: "play none none reverse" },
+        autoAlpha: 0, y: 24, duration: 0.4, ease: "power3.out", stagger: 0.06, delay: 0.1,
+        scrollTrigger: appear(root),
       });
     });
-  }, { scope: ref, dependencies: [no3d], revertOnUpdate: true });
+  }, { scope: ref, dependencies: [flat], revertOnUpdate: true });
 
   return (
     <section ref={ref} id={s.id} data-section={i} className="section"
@@ -57,11 +64,11 @@ export function Section({ s, i }: { s: SectionData; i: number }) {
           <Heading id={`${s.id}-title`}>{s.title}</Heading>
           {s.body.map((p, k) => <p key={k} data-reveal>{p}</p>)}
         </article>
-        {no3d && (
+        {flat ? (
           <figure>
             <img src={s.figure.poster} alt={s.figure.alt} width={1600} height={900} loading="lazy" />
           </figure>
-        )}
+        ) : <p className="sr-only">{s.figure.alt}</p>}
       </div>
     </section>
   );
