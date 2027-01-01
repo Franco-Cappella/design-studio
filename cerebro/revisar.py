@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Revisa las notas: enlaces, notas sueltas y propiedades. No cambia nada.
+Uso: python3 revisar.py [carpeta]   Sale con 1 si hay errores."""
+import datetime, os, re, sys, unicodedata
+
+RAIZ = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+EVIDENCIA = {"comprobado", "medido", "opinión", "inferido"}
+ESTADOS = {
+    "conclusion": {"hipótesis", "confirmada", "en duda", "reemplazada"},
+    "decision": {"a elegir", "en curso", "aplicada", "descartada"},
+    "pendiente": {"pendiente", "en curso", "en espera", "hecho"},
+    "experimento": {"en curso", "terminado"},
+    "herramienta": {"en el hub", "en espera", "afuera"},
+    "referencia": {"guardada", "usada"},
+    "repos": {"revisado", "a revisar"},
+    "proceso": None,
+    "indice": None,
+}
+EXTRA = {
+    "conclusion": ["evidencia", "fuente"], "decision": ["evidencia", "fuente"],
+    "experimento": ["repo", "commit", "fuentes_leidas"], "pendiente": ["necesita", "pone_a_prueba"],
+    "herramienta": ["origen"], "referencia": ["url"],
+}
+# Las notas de estos tipos tienen que estar enlazadas desde su lista.
+LISTA = {"conclusion": "00 Inicio", "decision": "00 Inicio", "experimento": "00 Inicio",
+         "herramienta": "00 Inicio", "repos": "00 Inicio", "proceso": "00 Inicio",
+         "pendiente": "Pruebas que faltan"}
+
+nfc = lambda s: unicodedata.normalize("NFC", s)
+
+
+def propiedades(texto):
+    m = re.match(r"---\n(.*?)\n---\n", texto, re.S)
+    datos, clave = {}, None
+    for linea in m[1].split("\n") if m else []:
+        item = re.match(r"\s+- (.*)", linea)
+        par = re.match(r"([^\s:][^:]*):\s*(.*)", linea)
+        if item and clave:
+            if not isinstance(datos[clave], list):
+                datos[clave] = []
+            datos[clave].append(item[1].strip().strip("\"'"))
+        elif par:
+            clave, datos[par[1]] = par[1], par[2].strip().strip("\"'")
+    return datos
+
+
+notas, archivos, errores, avisos = {}, set(), [], []
+for carpeta, subs, nombres in os.walk(RAIZ):
+    subs[:] = [s for s in subs if not s.startswith(".")]
+    for n in nombres:
+        ruta = nfc(os.path.relpath(os.path.join(carpeta, n), RAIZ))
+        archivos.add(nfc(n))
+        if n.endswith(".md") and not ruta.startswith("Plantillas"):
+            base = nfc(n[:-3])
+            if base in notas:
+                errores.append(f"{ruta}: hay dos notas con el mismo nombre")
+            with open(os.path.join(carpeta, n), encoding="utf-8") as f:
+                notas[base] = (ruta, nfc(f.read()))
+
+salen = {}
+for base, (ruta, texto) in notas.items():
+    # lo que está entre comillas de código es un ejemplo, no un enlace
+    limpio = re.sub(r"```.*?```|`[^`\n]*`", "", texto, flags=re.S)
+    destinos = {re.split(r"[|#\\]", d)[0].strip() for d in re.findall(r"\[\[(.*?)\]\]", limpio)}
+    salen[base] = {os.path.basename(d).removesuffix(".md") for d in destinos if d}
+    for d in sorted(salen[base]):
+        if d not in notas and d not in archivos:
+            errores.append(f"{ruta}: enlace roto a «{d}»")
+
+for base, (ruta, texto) in notas.items():
+    p = propiedades(texto)
+    tipo = p.get("tipo")
+    if tipo not in ESTADOS:
+        errores.append(f"{ruta}: tipo «{tipo}» desconocido")
+        continue
+    for k in ["resumen", "creado", "revisado", "tags"] + EXTRA.get(tipo, []) + (["estado"] if ESTADOS[tipo] else []):
+        if not p.get(k):
+            errores.append(f"{ruta}: falta «{k}»")
+    if ESTADOS[tipo] and p.get("estado") and p["estado"] not in ESTADOS[tipo]:
+        errores.append(f"{ruta}: estado «{p['estado']}» no vale para {tipo}")
+    ev = p.get("evidencia") or []
+    for e in ev if isinstance(ev, list) else [ev]:
+        if e not in EVIDENCIA:
+            errores.append(f"{ruta}: evidencia «{e}» desconocida")
+    fechas = {}
+    for k in ("creado", "revisado"):
+        try:
+            fechas[k] = datetime.date.fromisoformat(p.get(k, ""))
+        except (TypeError, ValueError):
+            if p.get(k):
+                errores.append(f"{ruta}: «{k}» tiene que ser AAAA-MM-DD")
+    if len(fechas) == 2 and fechas["revisado"] < fechas["creado"]:
+        errores.append(f"{ruta}: se revisó antes de crearse")
+    if p.get("estado") in ("hipótesis", "en duda") and "revisado" in fechas:
+        dias = (datetime.date.today() - fechas["revisado"]).days
+        if dias > 90:
+            avisos.append(f"{ruta}: {p['estado']} sin revisar hace {dias} días")
+    if len(p.get("resumen") or "") > 200:
+        avisos.append(f"{ruta}: el resumen pasa los 200 caracteres")
+    if base != "00 Inicio" and not any(base in s for b, s in salen.items() if b != base):
+        errores.append(f"{ruta}: nota suelta, nadie la enlaza")
+    lista = LISTA.get(tipo)
+    if lista and base not in salen.get(lista, set()):
+        errores.append(f"{ruta}: falta en la lista de «{lista}»")
+
+for titulo, filas in (("ERRORES", errores), ("AVISOS", avisos)):
+    if filas:
+        print(titulo, *sorted(filas), sep="\n- ")
+print(f"{len(notas)} notas, {sum(map(len, salen.values()))} enlaces, {len(errores)} errores, {len(avisos)} avisos")
+sys.exit(bool(errores))

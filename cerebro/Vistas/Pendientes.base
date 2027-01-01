@@ -1,0 +1,41 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'tipo == "pendiente"'
+    - '!file.inFolder("Plantillas")'
+properties:
+  file.name:
+    displayName: "Prueba"
+  note.necesita:
+    displayName: "Qué necesita"
+  note.pone_a_prueba:
+    displayName: "Pone a prueba"
+  note.estado:
+    displayName: "Estado"
+  note.revisado:
+    displayName: "Revisada"
+views:
+  - type: table
+    name: "Abiertas"
+    filters:
+      and:
+        - 'estado != "hecho"'
+    groupBy:
+      property: note.necesita
+      direction: ASC
+    order:
+      - file.name
+      - note.estado
+      - note.pone_a_prueba
+    sort:
+      - property: note.estado
+        direction: DESC
+  - type: table
+    name: "Hechas"
+    filters:
+      and:
+        - 'estado == "hecho"'
+    order:
+      - file.name
+      - note.pone_a_prueba
+      - note.revisado

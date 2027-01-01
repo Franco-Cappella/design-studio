@@ -1,0 +1,52 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'tipo == "conclusion"'
+    - '!file.inFolder("Plantillas")'
+properties:
+  file.name:
+    displayName: "Conclusión"
+  note.resumen:
+    displayName: "En una frase"
+  note.evidencia:
+    displayName: "Evidencia"
+  note.estado:
+    displayName: "Estado"
+  note.herramientas:
+    displayName: "Herramientas"
+  note.revisado:
+    displayName: "Revisada"
+views:
+  - type: table
+    name: "Por estado"
+    groupBy:
+      property: note.estado
+      direction: ASC
+    order:
+      - file.name
+      - note.resumen
+      - note.evidencia
+      - note.herramientas
+      - note.revisado
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Sin medir ni comprobar"
+    filters:
+      and:
+        - '!list(evidencia).contains("medido")'
+        - '!list(evidencia).contains("comprobado")'
+    order:
+      - file.name
+      - note.resumen
+      - note.evidencia
+  - type: table
+    name: "Hace más que no se revisan"
+    order:
+      - file.name
+      - note.estado
+      - note.revisado
+    sort:
+      - property: note.revisado
+        direction: ASC

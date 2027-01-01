@@ -1,0 +1,23 @@
+{
+  "types": {
+    "tags": "tags",
+    "aliases": "aliases",
+    "tipo": "text",
+    "resumen": "text",
+    "estado": "text",
+    "evidencia": "multitext",
+    "fuente": "multitext",
+    "fuentes_leidas": "multitext",
+    "herramientas": "multitext",
+    "pone_a_prueba": "multitext",
+    "necesita": "text",
+    "origen": "text",
+    "repo": "text",
+    "commit": "text",
+    "criterio": "text",
+    "url": "text",
+    "autor": "text",
+    "creado": "date",
+    "revisado": "date"
+  }
+}
