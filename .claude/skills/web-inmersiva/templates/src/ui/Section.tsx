@@ -22,7 +22,7 @@ export function Section({ s, i }: { s: SectionData; i: number }) {
 
   useGSAP(() => {
     const root = ref.current;
-    if (!root) return;
+    if (!root || i === 0) return; // la portada se ve desde el primer render: no espera ninguna animación
     const title = root.querySelector("h1, h2");
     const reveals = root.querySelectorAll("[data-reveal]");
 

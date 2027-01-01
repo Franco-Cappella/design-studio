@@ -53,7 +53,7 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 | Rendimiento del código React | `vercel-react-best-practices` | No cambia decisiones visuales. |
 | Imagen e identidad | `imagegen-frontend-web`, `brandkit` | Ver "Salida de las skills de imagen". |
 
-**Cierre de landings e inmersivas:** primero, la revisión propia del dueño (el loop de `design-taste-frontend` o `verificacion.md` de `web-inmersiva`) y sus arreglos. Después, una sola pasada de `impeccable` (critique + audit), hecha por un agente que no hizo la página y que la usa en el navegador antes de leer las notas o el código. Ese agente arregla los P0, P1 y P2; los P3 se informan. Lo del ritmo, la cámara y el scroll lo marca, y se arregla con las reglas de `web-inmersiva`.
+**Cierre de landings e inmersivas:** primero, la revisión propia del dueño (el loop de `design-taste-frontend` o `verificacion.md` de `web-inmersiva`) y sus arreglos. Después, una sola pasada de `impeccable` (critique + audit), hecha por un agente que no hizo la página y que la usa en el navegador antes de leer las notas o el código. Ese agente arregla los P0, P1 y P2; los P3 se informan. Lo del ritmo, la cámara y el scroll solo lo marca: lo arregla la sesión que hizo la página, con las reglas de `web-inmersiva`.
 
 **Salida de las skills de imagen:** Claude Code no genera imágenes por sí solo. `imagegen-frontend-web` y `brandkit` entregan los prompts listos (uno por sección o por lámina) en `repository/<proyecto>/docs/design/`. Si el conector de Canva está autorizado y el usuario lo pide, se generan con `generate-image`.
 

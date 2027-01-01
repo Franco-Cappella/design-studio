@@ -7,10 +7,10 @@
 
    | Prueba | Qué marca |
    |---|---|
-   | `node pruebas/pagina.cjs` | Textos a medio borrar al frenar, o que duran menos de 400 px. La barra, a mano en todo el recorrido. «Ver sin 3D», que va y vuelve a la misma sección. Recargar en el mismo punto (director largo) |
+   | `node pruebas/pagina.cjs` | Textos a medio borrar al frenar, o que duran menos de 400 px. La barra, a mano en todo el recorrido. «Ver sin 3D», que va y vuelve a la misma sección. Recargar en el mismo lugar. Un enlace con Enter, que llega sin viajar. La portada, visible desde el primer render |
    | `node pruebas/glsl.cjs` | `pow()` con base negativa y `smoothstep()` con los bordes al revés: el píxel sale magenta |
    | `node pruebas/movimiento.cjs` | Un movimiento que depende de los cuadros: el mismo viaje a 12, 30, 60 y 144 fps con reloj simulado tiene que terminar igual |
-   | `node --experimental-strip-types pruebas/monitor.ts` | El medidor: a 60 fps no baja nunca, a 30 sí |
+   | `node --experimental-strip-types pruebas/monitor.ts` | El medidor. En computadora, a 60 fps no baja nunca y a 30 sí; en táctil, a 30 nunca y a 24 sí |
 3. **Recorrido en el navegador** (Playwright, el navegador integrado o el MCP `chrome-devtools`, el que esté disponible):
    - Viewports de 390×844 (táctil), 768, 1440×900 y reduced motion.
    - Scroll hacia adelante, **hacia atrás** y con un tirón rápido: cada sección restaura su estado.

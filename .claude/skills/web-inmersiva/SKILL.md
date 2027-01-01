@@ -229,7 +229,7 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
 - **Scroll horizontal falso:** el tween horizontal va con `ease: "none"` (si no, el scroll y la posición se desfasan). Lo que se dispara dentro usa `containerAnimation: ese tween` con `start: "left center"`. Con `containerAnimation` no hay pin ni snap, y se anima un hijo, nunca el trigger.
 
 **Efectos de texto (además de SplitText, y como mucho uno por sitio: es el momento audaz o no va):**
-- **Peso de una fuente variable:** `font-variation-settings: "wght" var(--wght, 400)` y se anima `"--wght"` con GSAP (con `scrub` si va ligado al scroll). Lo rasteriza la CPU, así que hay que limitarlo a 10–20 elementos activos a la vez, con stagger.
+- **Peso de una fuente variable:** `font-variation-settings: "wght" var(--wght, 400)` y se anima `"--wght"` con GSAP por tiempo, nunca con `scrub`. Lo rasteriza la CPU, así que hay que limitarlo a 10–20 elementos activos a la vez, con stagger.
 - **Texto sobre una curva SVG:** se anima `attr: { startOffset }` del `<textPath>` por tiempo, con el texto siempre entero sobre la curva. El `<svg>` lleva `role="img"`, un `<title>` y `aria-label` con el texto completo.
 - **Scramble o máquina de escribir:** `ScrambleTextPlugin` o `TextPlugin` (gratis, igual que todos los plugins), nunca un loop hecho a mano. El texto final real va en un `<span class="sr-only">` y el animado lleva `aria-hidden="true"`, para que el lector de pantalla no lea letras sueltas. Nada de `aria-live="assertive"` en un efecto decorativo.
 - Con reduced motion, ninguno de estos efectos se ejecuta: el texto aparece en su estado final.
@@ -302,7 +302,7 @@ El código de todo esto está en `templates/src/` y se explica en `references/co
   - `"static"` si no hay WebGL2 o el usuario activó el ahorro de datos.
   - `"low"` si el equipo tiene 2 GB de memoria o menos, o 2 núcleos o menos.
   - `"high"` en el resto.
-- **Durante la visita** mide `three/monitor.ts`, no `PerformanceMonitor` (ver `references/errores.md`). Si el promedio queda por debajo de 38 fps, baja el DPR a 1.25, y si no alcanza, el tier a `"low"` (DPR 1, sin postprocesado). No vuelve a subir, y con reduced motion no mide.
+- **Durante la visita** mide `three/monitor.ts`, no `PerformanceMonitor` (ver `references/errores.md`). Si el promedio queda por debajo de 38 fps (28 en pantallas táctiles: un teléfono en bajo consumo dibuja a 30 y no es lento), baja el DPR a 1.25, y si no alcanza, el tier a `"low"` (DPR 1, sin postprocesado). No vuelve a subir, y con reduced motion no mide.
 - **Contexto WebGL perdido:** se pasa a `"static"`, salvo que el lienzo ya no esté en la página: ahí lo soltó R3F al tocar «Ver sin 3D», y tiene que poder volver.
 - **`?tier=high` o `?tier=low`** fija el tier. Es para las pruebas, que dibujan por software.
 - **`gl` se configura una sola vez:** el antialias es fijo (`true`) y no depende del tier. En el tier alto, el EffectComposer usa `multisampling={4}` solo con DPR 1.
