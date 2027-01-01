@@ -43,6 +43,7 @@ Para sacar un worktree cuando terminás: `git worktree remove repository/SmartLo
 
 - **Python 3** para el buscador de `ui-ux-pro-max` (`python .claude/skills/ui-ux-pro-max/scripts/search.py`, sin dependencias).
 - **Node / npx** para el MCP `chrome-devtools` (lo levanta `.mcp.json` la primera vez que se aprueba).
+- **Conector `taste-engine`** (Taste Labs, referencias de diseño): en https://claude.ai/customize/connectors, agregar un conector propio con `https://mcp.tastelabs.com/mcp` e iniciar sesión (la cuenta gratis trae 200 créditos). Queda en la cuenta de Claude, no en `.mcp.json`. En una sesión en la nube, el entorno tiene que permitir `sb.engine.thetaste.ai` para ver las capturas. Sin el conector, el hub funciona igual, sin referencias.
 - **Motor de impeccable:** el binario de `scripts/bin/` no se versiona. El wrapper `scripts/impeccable` lo baja y lo verifica por checksum la primera vez que corre.
 
 ## Skills incluidas

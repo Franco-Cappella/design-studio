@@ -57,6 +57,16 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 
 **Salida de las skills de imagen:** Claude Code no genera imágenes por sí solo. `imagegen-frontend-web` y `brandkit` entregan los prompts listos (uno por sección o por lámina) en `repository/<proyecto>/docs/design/`. Si el conector de Canva está autorizado y el usuario lo pide, se generan con `generate-image`.
 
+### Referencias con el MCP `taste-engine`
+
+`taste-engine` (Taste Labs, conector de la cuenta de Claude) busca en una biblioteca de sitios, apps, slides y gráficas bien diseñados, y devuelve ejemplos reales con notas de color, tipografía y estilo. No es una skill ni tiene fila propia: es una fuente de referencias para la skill dueña de la fila.
+
+- **Cuándo:** antes de decidir la dirección de una landing (`design-taste-frontend`), el sistema visual de una pantalla de app (`ui-ux-pro-max`), o los prompts de `imagegen-frontend-web` y `brandkit`. También cuando el usuario pide referencias.
+- **Cómo se elige:** se mira la captura antes de elegir una referencia, porque la descripción no siempre coincide con lo que se ve. Si no se puede ver, se dice.
+- **Quién decide:** las referencias informan; la dirección la sigue tomando el dueño de la fila. Se toma de una referencia la paleta, la tipografía y el tono, nunca su nombre, su copy ni su layout calcado.
+- **Créditos:** solo búsquedas (1 crédito). Extracciones completas (20) y brand checks (10 o 30) se piden solo si el usuario lo autoriza en ese momento.
+- **Si no está conectado** (no aparecen sus herramientas), se sigue sin él y se avisa en una línea. Cómo conectarlo: ver `README.md`.
+
 ### Agentes de apoyo
 
 `impeccable` delega en sus propios agentes (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer`, `impeccable-manual-edit-applier`). Se usan solo cuando impeccable los pide; no entran en la tabla de ruteo.
