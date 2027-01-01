@@ -5,9 +5,14 @@ import { useRef, type RefObject } from "react";
 import { site } from "../content/site";
 import { isFlat, useUI } from "../state/store";
 import { camOf, fxOf, rig } from "./rig";
-import { jumpTo } from "./smoothScroll";
+import { jumpTo, scroll } from "./smoothScroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+// La sección se guarda en la entrada del historial, no en píxeles: sirve aunque cambie la ventana,
+// y entrar de nuevo por la dirección empieza por el principio.
+const saved = () => { const s = (history.state as { section?: unknown } | null)?.section; return typeof s === "number" ? s : null; };
+const fromHash = () => site.sections.findIndex((s) => `#${s.id}` === location.hash);
 
 // El director para relatos de hasta 8 secciones (más largos: templates/largo). Es el ÚNICO que escribe rig.
 // Sección i>0 — ENTRADA ("top bottom"→"top top"): la cámara viaja de i-1 a i.
@@ -16,7 +21,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
   const setSection = useUI((s) => s.setSection);
   const flat = useUI(isFlat);
-  const was = useRef(flat);
+  const was = useRef<boolean | null>(null); // null: primera vez
 
   useGSAP(() => {
     const els = gsap.utils.toArray<HTMLElement>("[data-section]");
@@ -68,9 +73,22 @@ export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
       });
     });
 
-    if (was.current === flat) return;
+    scroll.onJump = () => { rig.cuts++; rig.requestFrame(); };
+    const go = (i: number) => { if (els[i]) jumpTo(i === 0 ? 0 : els[i]); };
+    // Al recargar vuelve a la sección guardada; al apagar o prender el 3D sigue en la que estaba.
+    const target = was.current === null ? saved() ?? fromHash() : was.current !== flat ? at : 0;
     was.current = flat;
-    ScrollTrigger.refresh();
-    if (at > 0) jumpTo(els[at]); // con o sin 3D, la persona sigue en la misma sección
+    ScrollTrigger.clearScrollMemory("manual"); // el navegador recuerda píxeles; de volver al lugar se ocupa la página
+    if (target > 0) { ScrollTrigger.refresh(); go(target); }
+
+    const save = () => history.replaceState({ ...history.state, section: useUI.getState().section }, "");
+    save(); // así, una entrada sin sección guardada es siempre un enlace recién tocado
+    const back = () => { const i = saved(); if (i !== null) go(i); }; // popstate también avisa de esos enlaces: ahí viaja Lenis
+    ScrollTrigger.addEventListener("scrollEnd", save);
+    addEventListener("pagehide", save); addEventListener("popstate", back);
+    return () => {
+      ScrollTrigger.removeEventListener("scrollEnd", save);
+      removeEventListener("pagehide", save); removeEventListener("popstate", back);
+    };
   }, { scope, dependencies: [flat], revertOnUpdate: true }); // la versión sin 3D cambia el layout
 }

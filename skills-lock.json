@@ -114,7 +114,7 @@
       "sourceType": "own",
       "commit": null,
       "syncedAt": "2027-01-01",
-      "sha256": "277d04d9f28c6cd189d5cf3967a7756d4f4f9f652641c8aad9400e90caf6d334",
+      "sha256": "db6ab7f43db193389186c3d1756739b00b2ec3219640ef52fae25261ae2ecf5d",
       "notes": "Skill propia. Origen: perfil de claude.ai. Código en templates/src (tsc strict y vite build verificados), detalle en references/, evals en evals/. Fix 2026-11-15: initialized (descarga 3D) y Effects.tsx en templates/src. 2027-01-01: medidor propio, ida y vuelta sin 3D, regla de textos, barra fija, templates/largo (más de 8 secciones) y templates/pruebas."
     }
   }

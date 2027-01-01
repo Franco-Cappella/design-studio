@@ -5,7 +5,7 @@ import { useRef, type RefObject } from "react";
 import { site } from "../content/site";
 import { isFlat, useUI } from "../state/store";
 import { rig } from "./rig";
-import { jumpTo, scrollToSection } from "./smoothScroll";
+import { jumpTo, scroll, scrollToSection } from "./smoothScroll";
 import { starts, storyAt, texts, TOTAL } from "./story";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -52,6 +52,7 @@ export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
       const { reduce, portrait } = ctx.conditions as Record<string, boolean>;
       let anchors: Anchors = [], width = 0, height = 0, previous = NaN;
       rig.snap = reduce;
+      scroll.onJump = () => { rig.cuts++; rig.requestFrame(); };
 
       const topOf = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY;
       // Que aparezca o se esconda la barra del navegador del celular no cuenta como otro tamaño (igual que ignoreMobileResize).
@@ -96,7 +97,7 @@ export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
       const save = () => { if (point.current !== null) history.replaceState({ ...history.state, story: point.current }, ""); };
       const back = () => { const p = savedPoint() ?? hashPoint(); if (p !== null) go(p); };
 
-      // Un enlace a una sección: cerca, viaja; lejos, corta. Pasar veinte pantallas de 3D en un segundo marea.
+      // Un enlace a una sección: cerca, viaja; lejos o con teclado (detail 0), corta. Pasar veinte pantallas de 3D en un segundo marea.
       const onClick = (e: MouseEvent) => {
         const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
         const i = site.sections.findIndex((s) => `#${s.id}` === link?.hash);
@@ -105,7 +106,7 @@ export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
         save(); // «atrás» vuelve al punto de salida
         history.pushState(null, "", `#${site.sections[i].id}`);
         if (flat) jumpTo(sections[i]);
-        else if (reduce || Math.abs(starts[i] - (point.current ?? 0)) > FAR) go(starts[i]);
+        else if (reduce || e.detail === 0 || Math.abs(starts[i] - (point.current ?? 0)) > FAR) go(starts[i]);
         else scrollToSection(site.sections[i].id);
         sections[i].querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
       };

@@ -1,5 +1,5 @@
 // Lo que promete la página mientras se baja: textos enteros y con tiempo para leerse, la barra siempre a mano,
-// «Ver sin 3D» que va y vuelve, y (con el director largo) recargar en el mismo punto.
+// «Ver sin 3D» que va y vuelve, recargar en el mismo lugar, los enlaces con teclado sin viaje y la portada desde el primer render.
 // node pruebas/pagina.cjs [url]
 const { open, ready, finish } = require("./navegador.cjs");
 const STEP = 100, ENOUGH = 400;
@@ -63,15 +63,41 @@ const TEXTS = () => [...document.querySelectorAll("main :is(h1, h2, h3, p, li):n
     }
     console.log(`${where}: tres idas y vueltas sin 3D, de ${y0} a ${await page.evaluate(() => scrollY)} px`);
 
-    if (await page.evaluate(() => typeof history.state?.story === "number")) {
-      const y = await page.evaluate(() => scrollY);
-      await page.reload(); await ready(page); await page.waitForTimeout(300);
-      const after = await page.evaluate(() => scrollY);
-      if (Math.abs(after - y) > 20) problems.push(`${where}: recargar llevó de ${y} a ${after} px`); else console.log(`${where}: recargar queda en ${after} px`);
-    }
+    // Recargar: el director largo vuelve al mismo punto; el corto, a la misma sección
+    const y = await page.evaluate(() => scrollY), exact = await page.evaluate(() => typeof history.state?.story === "number");
+    await page.reload(); await ready(page); await page.waitForTimeout(600);
+    const after = await page.evaluate(() => scrollY), now = await section();
+    if (now !== before || (exact && Math.abs(after - y) > 20)) problems.push(`${where}: recargar llevó de ${before} (${y} px) a ${now} (${after} px)`);
+    else console.log(`${where}: recargar queda en ${now}, ${after} px`);
+
+    // Un enlace interno con Enter: la página tiene que estar en su lugar en el cuadro siguiente
+    const next = await page.evaluate(() => {
+      const s = [...document.querySelectorAll("[data-section]")], a = document.createElement("a");
+      scrollTo({ top: s[1].offsetTop - innerHeight, behavior: "instant" }); // a una pantalla: con mouse, el director largo viajaría
+      a.href = `#${s[1].id}`; a.textContent = "prueba"; document.body.append(a); a.focus({ preventScroll: true });
+      return s[1].id;
+    });
+    await page.waitForTimeout(500); await page.keyboard.press("Enter");
+    const steps = await page.evaluate(async () => { const ys = []; for (let n = 0; n < 12; n++) { await new Promise((r) => requestAnimationFrame(r)); ys.push(Math.round(scrollY)); } return ys; });
+    if (Math.max(...steps) - Math.min(...steps) > 2 || await section() !== next) problems.push(`${where}: un enlace con Enter viaja en vez de llegar de una (${steps.join(", ")} px)`);
     problems.push(...errors.map((e) => `${where}, consola: ${e}`));
     await browser.close();
   }));
+  // La portada, desde el primer cuadro en que existe: entera, quieta y sin esperar al 3D
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const { browser, page } = await open("tier=low", { size: [1440, 900], reducedMotion, init: [() => {
+      const seen = (window.__hero = []), look = () => {
+        const all = [...(document.querySelector("[data-section] .panel")?.querySelectorAll(":is(h1, p, a):not(.sr-only), h1 *") ?? [])];
+        if (all.length) seen.push(all.every((el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.opacity !== "1" || s.visibility === "hidden" || (s.transform !== "none" && s.transform !== "matrix(1, 0, 0, 1, 0, 0)")) return false; } return true; }));
+        if (seen.length < 90) requestAnimationFrame(look);
+      };
+      look();
+    }] });
+    await page.waitForFunction(() => window.__hero?.length >= 90, null, { timeout: 60000 });
+    const hidden = await page.evaluate(() => window.__hero.filter((ok) => !ok).length);
+    if (hidden) problems.push(`portada (${reducedMotion}): en ${hidden} de los primeros 90 cuadros no se ve entera`);
+    await browser.close();
+  }
   // Celular acostado: es donde primero deja de entrar el texto. El 3D no puede desaparecer por tamaño.
   const { browser, page } = await open("tier=low", { size: [844, 390], hasTouch: true, isMobile: true });
   await ready(page).catch(() => {}); await page.waitForTimeout(500);

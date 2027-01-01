@@ -6,7 +6,7 @@ import { rig } from "../scroll/rig";
 import { useUI } from "../state/store";
 import { CameraRig } from "./CameraRig";
 import { Lights } from "./Lights";
-import { createMonitor } from "./monitor";
+import { createMonitor, FLOOR } from "./monitor";
 import { palette } from "./palette";
 
 // Posprocesado en su propio chunk: solo en tier "high". En gama baja no se descarga ni se parsea.
@@ -34,7 +34,7 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
 }
 
 function QualityMonitor({ onSlow }: { onSlow: () => void }) {
-  const [isSlow] = useState(createMonitor);
+  const [isSlow] = useState(() => createMonitor(matchMedia("(pointer: coarse)").matches ? FLOOR.touch : FLOOR.desktop));
   useFrame((_, delta) => { if (isSlow(delta)) onSlow(); });
   return null;
 }
