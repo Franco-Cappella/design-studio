@@ -20,7 +20,7 @@ tags:
 ---
 # Cambios propuestos a Design Studio
 
-**Aplicados el 01/01/2027:** los siete están en main (commit `810fa6c`), hechos por la sesión «Design Studio mejoras». La segunda pasada aplicó los seis ajustes (commit `8df8223`). El Taste MCP quedó afuera. Lo que sigue describe el hub de antes: «Hoy» es el commit b4a9b39. Lo leído en la revisión: los dos errores están bien resueltos; el piso de 38 fps es alto para celulares (la propia skill acepta 30) así que quedó en 28 en táctil y 38 en el resto.
+**Aplicados el 01/01/2027:** los siete están en main (commit `c4c9321`), hechos por la sesión «Design Studio mejoras». La segunda pasada aplicó los seis ajustes (commit `810fa6c`). El Taste MCP quedó afuera. Lo que sigue describe el hub de antes: «Hoy» es el commit b4a9b39. Lo leído en la revisión: los dos errores están bien resueltos; el piso de 38 fps es alto para celulares (la propia skill acepta 30) así que quedó en 28 en táctil y 38 en el resto.
 
 Revisado con las tres oleadas terminadas, contra el `design-studio` de GitHub (commit b4a9b39, 15/11/2026). Ordenados por cuánto aportan. Ninguno suma una skill nueva.
 
