@@ -2,6 +2,7 @@
 export type Vec3 = [number, number, number];
 export type Shot = { position: Vec3; target: Vec3 };
 export type SceneFx = { reveal: number; explode: number; highlight: number }; // claves propias de cada sitio, 0..1
+export type Light = { key: number; fill: number; warm: number }; // principal y relleno, en intensidad; warm, 0..1
 
 export type Section = {
   id: string;
@@ -14,8 +15,9 @@ export type Section = {
   figure: { poster: string; alt: string }; // respaldo sin 3D + descripción accesible
 };
 
-export const site: { title: string; sections: Section[] } = {
+export const site: { title: string; cta: { label: string; href: string }; sections: Section[] } = {
   title: "TODO(contenido)",
+  cta: { label: "TODO(contenido)", href: "#mecanismo" }, // la misma etiqueta en la barra, en el hero y al final
   sections: [
     {
       id: "gancho",

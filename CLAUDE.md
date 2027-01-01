@@ -21,8 +21,8 @@ Para cualquier tarea de diseño o frontend se usa el agente `design-director` (`
 | Tarea | Skills (en orden) |
 |---|---|
 | Spec de una feature nueva o ambigua | `spec-driven-development` |
-| Landing, marketing, página pública, hero | `design-taste-frontend` → `impeccable` (audit) |
-| Sitio inmersivo, 3D, scroll narrativo (R3F, GSAP, Lenis) | `web-inmersiva` |
+| Landing, marketing, página pública, hero | `design-taste-frontend` → `impeccable` (critique + audit) |
+| Sitio inmersivo, 3D, scroll narrativo (R3F, GSAP, Lenis) | `web-inmersiva` → `impeccable` (critique + audit) |
 | Dashboard, admin, pantallas de app, formularios | `ui-ux-pro-max` → `impeccable` (audit) |
 | Hace falta una referencia visual antes de codear | `imagegen-frontend-web` |
 | Identidad, logo, brand board | `brandkit` |
@@ -35,7 +35,7 @@ Para cualquier tarea de diseño o frontend se usa el agente `design-director` (`
 | Decisión de arquitectura o documentación | `documentation-and-adrs` |
 | La sesión pierde calidad o cambia de tarea | `context-engineering` |
 
-**Al cerrar cualquier tarea de UI:** una pasada de `impeccable` (audit) y, si es React, `vercel-react-best-practices`. Si el MCP `chrome-devtools` está conectado y hay dev server, una medición con `a11y-debugging` (y `debug-optimize-lcp` si se tocó el hero o la carga). Después, los tests y el lint que pida el proyecto.
+**Al cerrar cualquier tarea de UI:** una pasada de `impeccable` (audit; en landings e inmersivas, ver "Cierre de landings e inmersivas") y, si es React, `vercel-react-best-practices`. Si el MCP `chrome-devtools` está conectado y hay dev server, una medición con `a11y-debugging` (y `debug-optimize-lcp` si se tocó el hero o la carga). Después, los tests y el lint que pida el proyecto.
 
 ### Dueños por responsabilidad
 
@@ -48,12 +48,12 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 | 3D, scroll, motion narrativo | `web-inmersiva` | Ninguna otra skill cambia su stack, su arquitectura ni sus tiempos. |
 | Micro-interacciones de componentes | `emil-design-eng` | `impeccable animate` no se usa dentro de filas ajenas. |
 | Revisión de motion | `review-animations` | Revisa y marca: no escribe features. |
-| Auditoría y pulido de código UI | `impeccable` | En filas ajenas solo `critique`, `audit`, `polish` y `harden`. `shape`, `craft`, `bolder`, `overdrive` y compañía solo cuando se la llama sola. |
+| Auditoría y pulido de código UI | `impeccable` | En filas ajenas solo `critique`, `audit`, `polish`, `harden`, `clarify`, `adapt` y `layout`, sin cambiar la dirección del dueño. `shape`, `craft`, `bolder`, `overdrive` y compañía solo cuando se la llama sola. |
 | Medición en navegador (a11y, LCP) | `a11y-debugging`, `debug-optimize-lcp` | Miden y proponen; el arreglo respeta al dueño visual de la fila. |
 | Rendimiento del código React | `vercel-react-best-practices` | No cambia decisiones visuales. |
 | Imagen e identidad | `imagegen-frontend-web`, `brandkit` | Ver "Salida de las skills de imagen". |
 
-**Orden de crítica en landings:** primero el inspector y el loop de `design-taste-frontend`, después los arreglos, y al final una sola pasada de `impeccable audit`. Se corrigen los P0 y P1; el resto se informa sin tocar.
+**Cierre de landings e inmersivas:** primero, la revisión propia del dueño (el loop de `design-taste-frontend` o `verificacion.md` de `web-inmersiva`) y sus arreglos. Después, una sola pasada de `impeccable` (critique + audit), hecha por un agente que no hizo la página y que la usa en el navegador antes de leer las notas o el código. Ese agente arregla los P0, P1 y P2; los P3 se informan. Lo del ritmo, la cámara y el scroll lo marca, y se arregla con las reglas de `web-inmersiva`.
 
 **Salida de las skills de imagen:** Claude Code no genera imágenes por sí solo. `imagegen-frontend-web` y `brandkit` entregan los prompts listos (uno por sección o por lámina) en `repository/<proyecto>/docs/design/`. Si el conector de Canva está autorizado y el usuario lo pide, se generan con `generate-image`.
 

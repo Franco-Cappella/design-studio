@@ -1,25 +1,29 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import { site } from "../content/site";
-import { useUI } from "../state/store";
+import { isFlat, useUI } from "../state/store";
 import { camOf, fxOf, rig } from "./rig";
+import { jumpTo } from "./smoothScroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-// El director: el ÚNICO que escribe rig.
+// El director para relatos de hasta 8 secciones (más largos: templates/largo). Es el ÚNICO que escribe rig.
 // Sección i>0 — ENTRADA ("top bottom"→"top top"): la cámara viaja de i-1 a i.
 //               ESTADÍA ("top top"→"bottom bottom"): se animan los fx que cambian en i.
 // fromTo con valores explícitos + immediateRender:false → reversible y sin depender del orden.
 export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
   const setSection = useUI((s) => s.setSection);
-  const no3d = useUI((s) => s.no3d);
+  const flat = useUI(isFlat);
+  const was = useRef(flat);
 
   useGSAP(() => {
     const els = gsap.utils.toArray<HTMLElement>("[data-section]");
+    const at = useUI.getState().section; // antes de que el cambio de alto la corra
+    const line = flat ? "30%" : "center"; // sin 3D las secciones son bajas: a media ventana ya se lee la que sigue
     els.forEach((el, i) => ScrollTrigger.create({
-      trigger: el, start: "top center", end: "bottom center",
+      trigger: el, start: `top ${line}`, end: `bottom ${line}`,
       onToggle: (self) => { if (self.isActive) setSection(i); },
     }));
 
@@ -63,5 +67,10 @@ export function useStoryTimeline(scope: RefObject<HTMLElement | null>) {
           });
       });
     });
-  }, { scope, dependencies: [no3d], revertOnUpdate: true }); // la versión sin 3D cambia el layout
+
+    if (was.current === flat) return;
+    was.current = flat;
+    ScrollTrigger.refresh();
+    if (at > 0) jumpTo(els[at]); // con o sin 3D, la persona sigue en la misma sección
+  }, { scope, dependencies: [flat], revertOnUpdate: true }); // la versión sin 3D cambia el layout
 }

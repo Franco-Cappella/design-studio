@@ -1,14 +1,23 @@
 /* Estructura de la escena y las secciones. Los tokens (color, tipo, espacio) van en tokens.css. */
+*, ::before, ::after { box-sizing: border-box; } /* los altos de 100svh cuentan con el padding adentro */
 .stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1); }
 .stage[data-ready="true"] { opacity: 1; }
-main, header, nav { position: relative; z-index: 10; }
+main { position: relative; z-index: 10; }
+/* Sin fondo de lado a lado: cada control lleva el suyo (ver "franja opaca" en references/errores.md). */
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.5rem; pointer-events: none; }
+.bar > * { pointer-events: auto; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.875rem; border: 0; font: inherit; text-decoration: none; background: var(--field, #101418); color: var(--ink, #e8e4dc); }
+.bar:has(+ main[data-no3d="true"]) { background: var(--field, #101418); } /* sin lienzo detrás no hay nada que recortar */
 .section { height: calc(var(--weight) * 100svh); }
 .section__sticky { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; padding: 6vw; }
 main[data-no3d="true"] .section { height: auto; }
 main[data-no3d="true"] .section__sticky { position: static; height: auto; }
+main[data-no3d="true"] { padding-top: 4rem; }
+main[data-no3d="true"] .section { scroll-margin-top: 4rem; }
+.section figure { margin: 0; }
+.section img { display: block; max-width: 100%; height: auto; }
 .inline-stage { aspect-ratio: 16 / 9; }
 @media (max-width: 640px) { .section__sticky { align-items: end; padding: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 30; }
 .skip:focus-visible { top: 1rem; }

@@ -1,4 +1,4 @@
-import { site, type SceneFx } from "../content/site";
+import { site, type Light, type SceneFx } from "../content/site";
 
 const ZERO: SceneFx = { reveal: 0, explode: 0, highlight: 0 };
 const flat = (s: { position: number[]; target: number[] }) => ({
@@ -17,6 +17,8 @@ export const fxOf = (i: number): SceneFx =>
 export const rig = {
   cam: camOf(0),
   fx: fxOf(0),
-  snap: false,
+  light: { key: 1.6, fill: 1.2, warm: 0 } as Light,
+  snap: false,   // reduced motion: la cámara salta siempre
+  cuts: 0,       // sumarle uno hace que la cámara salte esa vez, sin viajar
   requestFrame: () => {},
 };
