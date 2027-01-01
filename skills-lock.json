@@ -41,7 +41,8 @@
       "skillPath": "skills/taste-skill",
       "commit": null,
       "syncedAt": null,
-      "sha256": "a2adda18568ae014f602e42b0727fb2e4b852f109d722b9f1e3067069d5c46ea"
+      "sha256": "a2adda18568ae014f602e42b0727fb2e4b852f109d722b9f1e3067069d5c46ea",
+      "notes": "Cambio local en el inspector: scripts/lib/probe.mjs no toma por etiqueta un enlace con forma de botón (buttonLink), y scripts/inspect.mjs muestra lo que dice cada ancho cuando no es lo mismo (elsewhere)."
     },
     "documentation-and-adrs": {
       "source": "addyosmani/agent-skills",

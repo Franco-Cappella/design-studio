@@ -263,11 +263,19 @@ try {
   if (server) server.close();
 }
 
-// de-duplicate findings that repeat across viewports (keep the widest occurrence, note the others)
+// de-duplicate findings that repeat across viewports (keep the widest occurrence, note the others,
+// and keep what another width says when it is not the same: its cases can be different ones)
 const merged = [];
 for (const f of report.findings) {
   const same = merged.find((x) => x.id === f.id && x.level === f.level);
-  if (same && f.id !== 'headline-lines' && f.id !== 'overflow') { same.alsoAt = [...(same.alsoAt || []), f.width]; continue; }
+  if (same && f.id !== 'headline-lines' && f.id !== 'overflow') {
+    same.alsoAt = [...(same.alsoAt || []), f.width];
+    if (f.message !== same.message) {
+      const told = (same.elsewhere ||= []).find((x) => x.message === f.message);
+      if (told) told.widths.push(f.width); else same.elsewhere.push({ widths: [f.width], message: f.message });
+    }
+    continue;
+  }
   merged.push(f);
 }
 report.findings = merged;
@@ -295,6 +303,7 @@ for (const [title, list] of [['FAIL — fix every one of these', fails], ['WARN 
   line(title);
   for (const f of list) {
     line(`  [${f.id}] @${f.width}px${f.alsoAt ? ' (+' + f.alsoAt.join(', ') + ')' : ''}  ${f.message}`);
+    for (const o of f.elsewhere || []) line(`      @${o.widths.join(', ')}px  ${o.message}`);
     line(`      → ${f.fix}`);
   }
   line('');

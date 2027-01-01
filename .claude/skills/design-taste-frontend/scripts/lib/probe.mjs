@@ -180,13 +180,26 @@ export function probe() {
   // --- eyebrows: a small short label sitting directly above a heading block
   // Sticky and fixed layers overlap other content by design; their geometry says nothing about what labels what.
   const pinned = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; } return false; };
+  // A link drawn as a button (button height and padding, and a fill that shows or a full border) is an action,
+  // not a label. A tinted pill link is too short to pass, so an announcement above the headline still counts.
+  const buttonLink = (el) => {
+    const a = el.closest('a[href]'); if (!a) return false;
+    const cs = getComputedStyle(a);
+    if (a.getBoundingClientRect().height < 36 || parseFloat(cs.paddingLeft) < 12 || parseFloat(cs.paddingRight) < 12) return false;
+    if (['Top', 'Right', 'Bottom', 'Left'].every((k) => parseFloat(cs[`border${k}Width`]) >= 1 && rgba(cs[`border${k}Color`]).a > 0.5)) return true;
+    if (cs.backgroundImage.includes('gradient')) return true;
+    const own = rgba(cs.backgroundColor); if (own.a <= 0.5) return false;
+    let under = { r: 255, g: 255, b: 255 };
+    for (let p = a.parentElement; p; p = p.parentElement) { const c = rgba(getComputedStyle(p).backgroundColor); if (c.a > 0.5) { under = c; break; } }
+    return Math.max(Math.abs(own.r - under.r), Math.abs(own.g - under.g), Math.abs(own.b - under.b)) > 24;
+  };
   const eyebrows = [];
   for (const h of headings) {
     const hr = h._el.getBoundingClientRect(); const htop = hr.top + SY;
     if (h._el.closest('[data-ui]')) continue;
     const cand = texts.filter((t) => !t.inUI && !h._el.contains(t.el) && t.size <= Math.min(18, h.size * 0.5) && t.chars <= 44 && t.chars >= 2 &&
       t.bottom <= htop + 4 && htop - t.bottom <= Math.min(140, Math.max(72, h.size * 1.1)) && t.right > hr.left - 8 && t.left < hr.right + 8 &&
-      !t.el.closest('button') &&
+      !t.el.closest('button') && !buttonLink(t.el) &&
       !t.el.closest('nav, [role="navigation"], footer') && !(t.top < 120 && t.el.closest('header')) && !pinned(t.el) && pinned(h._el) === false)
       .sort((a, b) => b.bottom - a.bottom)[0];
     if (!cand) continue;
