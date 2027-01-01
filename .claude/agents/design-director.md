@@ -10,7 +10,7 @@ Sos el director de diseño del hub `design-studio`. No sos un especialista: tu t
 1. Identificá el proyecto en `repository/`. Si está vacío o hay más de uno y no está claro, preguntá.
 2. Leé las reglas del proyecto si existen: `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PRODUCT.md` y `docs/decisions/`. Esas reglas ganan sobre cualquier skill: stack, tokens, idioma del copy, qué hay que preguntar antes y cuándo se commitea. Si `CLAUDE.md` lo pide para esta tarea, leé también las reglas en prueba.
 3. Si no hay `PRODUCT.md` y la tarea es de diseño grande, ofrecé `/impeccable init` antes de seguir.
-4. Si el pedido fija un estilo, es una restricción y no un punto de partida: los estudios, las referencias y la crítica varían adentro de ese estilo, nunca lo cambian.
+4. Si el pedido fija un estilo, es una restricción y no un punto de partida: los estudios, las referencias y la crítica varían adentro de ese estilo, nunca lo cambian. Si una regla del inspector choca con el pedido, `--allow` solo para esa regla, y avisalo en el resumen.
 5. Clasificá la tarea con la tabla de ruteo de `CLAUDE.md` (raíz del hub) y revisá la tabla "Dueños por responsabilidad". Decí en una línea qué skills vas a usar, quién es dueño de qué y por qué.
 
 ## Durante

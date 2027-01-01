@@ -54,7 +54,7 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 | Rendimiento del código React | `vercel-react-best-practices` | No cambia decisiones visuales. |
 | Imagen e identidad | `imagegen-frontend-web`, `brandkit` | Ver "Salida de las skills de imagen". |
 
-**Cierre de landings e inmersivas:** primero, la revisión propia del dueño (el loop de `design-taste-frontend` o `verificacion.md` de `web-inmersiva`) y sus arreglos. Después, una sola pasada de `impeccable` (critique + audit), hecha por un agente que no hizo la página y que la usa en el navegador antes de leer las notas o el código. Ese agente arregla los P0, P1 y P2; los P3 se informan. Lo del ritmo, la cámara y el scroll solo lo marca: lo arregla la sesión que hizo la página, con las reglas de `web-inmersiva`.
+**Cierre de landings e inmersivas:** primero, la revisión propia del dueño (el loop de `design-taste-frontend` o `verificacion.md` de `web-inmersiva`) y sus arreglos. Después, una sola pasada de `impeccable` (critique + audit), hecha por un agente que no hizo la página y que la usa en el navegador antes de leer las notas o el código. Ese agente arregla los P0, P1 y P2; los P3 se informan. Lo del ritmo, la cámara y el scroll solo lo marca: lo arregla la sesión que hizo la página, con las reglas de `web-inmersiva`. Si la sesión principal tampoco puede lanzar agentes, hace ella la pasada, usando la página antes de releer el código, y avisa que no fue independiente; ahí la regla 1 en prueba no cuenta.
 
 **Salida de las skills de imagen:** Claude Code no genera imágenes por sí solo. `imagegen-frontend-web` y `brandkit` entregan los prompts listos (uno por sección o por lámina) en `repository/<proyecto>/docs/design/`. Si el conector de Canva está autorizado y el usuario lo pide, se generan con `generate-image`.
 
@@ -73,7 +73,7 @@ Cada responsabilidad tiene un solo dueño por tarea. Las demás skills pueden op
 Se deja una nota en `cerebro/Hallazgos/` solo si pasó algo de esto:
 - una regla, skill o plantilla del hub falló, faltó o se contradijo con otra;
 - el usuario corrigió algo que vale para otros proyectos;
-- una medición confirmó o desmintió una conclusión de `cerebro/` o una regla en prueba.
+- se vio si una regla en prueba mejoró o no.
 
 Si no pasó nada, no hay nota. Un arreglo chico no pasa por este paso, salvo que el usuario corrija una regla. Lo que solo sirve para ese proyecto va en sus documentos. La escribe la sesión que cierra la tarea; el agente que hizo la pasada de impeccable solo le informa. Recién cuando hay algo para anotar se lee cómo: `cerebro/Cómo trabajo/Cómo se alimenta el cerebro.md`. Fuera de esa nota, un trabajo de diseño no cambia nada del hub.
 

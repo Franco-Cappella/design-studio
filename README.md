@@ -46,8 +46,8 @@ Pegar esto al final de una sesión que no corre en el hub:
 
 ```
 Antes de cerrar: ¿este trabajo enseñó algo que sirva para otros proyectos de diseño? Cuenta solo si
-una regla, skill o plantilla falló, faltó o se contradijo con otra; si te corregí algo que vale para
-otros proyectos; o si una medición confirmó o desmintió una regla. Si no, respondé «Sin hallazgos».
+una regla, skill o plantilla falló, faltó o se contradijo con otra, o si te corregí algo que vale para
+otros proyectos. Si no, respondé «Sin hallazgos».
 Si sí, devolvé un solo bloque de código, con hasta tres hallazgos. No cambies ni subas ningún archivo.
 No pongas claves, datos ni nombres de clientes, ni textos internos del proyecto.
 
@@ -56,7 +56,7 @@ Fecha y tema:
 ## Qué pasó, en una frase
 - **Regla:** archivo y sección de la regla que toca, o «no existe»
 - **Prueba:** comprobado (se ve en el código), medido (lo midió una prueba), opinión (un juicio o una corrección mía) o inferido (nadie lo probó) · qué se vio
-- **Cambio:** qué cambiarías de la regla, o «ninguno» si se confirmó
+- **Cambio:** qué cambiarías de la regla
 ```
 
 Después, pegar el bloque en una sesión del hub y pedir «anotá este hallazgo».
@@ -66,7 +66,7 @@ Después, pegar el bloque en una sesión del hub y pedir «anotá este hallazgo�
 - **Python 3** para el buscador de `ui-ux-pro-max` (`python .claude/skills/ui-ux-pro-max/scripts/search.py`, sin dependencias).
 - **Node / npx** para el MCP `chrome-devtools` (lo levanta `.mcp.json` la primera vez que se aprueba).
 - **Conector `taste-engine`** (Taste Labs, referencias de diseño): en https://claude.ai/customize/connectors, agregar un conector propio con `https://mcp.tastelabs.com/mcp` e iniciar sesión (la cuenta gratis trae 200 créditos). Queda en la cuenta de Claude, no en `.mcp.json`. En una sesión en la nube, el entorno tiene que permitir `sb.engine.thetaste.ai` para ver las capturas. Sin el conector, el hub funciona igual, sin referencias.
-- **Motor de impeccable:** el binario de `scripts/bin/` no se versiona. El wrapper `scripts/impeccable` lo baja y lo verifica por checksum la primera vez que corre.
+- **Motor de impeccable:** el binario de `scripts/bin/` no se versiona. El wrapper `scripts/impeccable` lo baja y lo verifica por checksum la primera vez que corre. Al abrir una sesión, el hook lo hace en segundo plano; sin internet, el hook no revisa nada y no traba el trabajo.
 
 ## Skills incluidas
 

@@ -74,7 +74,7 @@
       "commit": null,
       "syncedAt": null,
       "sha256": "a2ba4387401c11dc28fd58d4962df1a8dd39d5c3b1fdca45549171c6c26d6e4e",
-      "notes": "v4.8.0. El binario de scripts/bin/ no se versiona: el wrapper lo baja y verifica."
+      "notes": "v4.8.0. El binario de scripts/bin/ no se versiona: el wrapper lo baja y verifica. Cambio local: scripts/impeccable con permiso de ejecución (git update-index --chmod=+x); sin él, el hook no corre en Linux ni Mac."
     },
     "review-animations": {
       "source": "emilkowalski/skills",

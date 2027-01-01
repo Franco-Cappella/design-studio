@@ -1,12 +1,24 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" engine-probe >/dev/null 2>&1 || true",
+            "timeout": 120,
+            "async": true
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
+            "command": "IMPECCABLE_DOWNLOAD_BASE=file:///no-bajar \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook || { c=$?; [ $c -eq 127 ] || exit $c; }",
             "timeout": 5,
             "statusMessage": "Checking UI changes"
           }
@@ -18,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook",
+            "command": "IMPECCABLE_DOWNLOAD_BASE=file:///no-bajar \"${CLAUDE_PROJECT_DIR}/.claude/skills/impeccable/scripts/impeccable\" hook || { c=$?; [ $c -eq 127 ] || exit $c; }",
             "timeout": 30,
             "statusMessage": "Design deep pass"
           }

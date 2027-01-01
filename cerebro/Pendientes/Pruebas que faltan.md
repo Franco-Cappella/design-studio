@@ -10,7 +10,7 @@ tags:
 # Pruebas que faltan
 
 ## En prueba
-Reglas ya escritas en el hub, y qué mirar en cada diseño para saber si mejoraron. Cómo entran y salen: [[Cómo se alimenta el cerebro]].
+Reglas ya escritas en el hub, y qué mirar en cada diseño para saber si mejoraron. Su número no cambia ni se reusa. Cómo entran y salen: [[Cómo se alimenta el cerebro]].
 
 **Landing e inmersiva**
 1. Cierre con impeccable por un agente que no hizo la página · Mejoró si arregla un P0, P1 o P2 que la revisión propia no vio.
@@ -23,7 +23,7 @@ Reglas ya escritas en el hub, y qué mirar en cada diseño para saber si mejorar
 6. `templates/largo/`, con más de 8 secciones · Mejoró si no hubo que reescribirla y recargar vuelve al mismo lugar.
 
 **Si el pedido fija un estilo**
-7. El estilo es una restricción · Mejoró si el resultado se reconoce como ese estilo y Franco no pide volver a él.
+7. El estilo es una restricción · Mejoró si el resultado se reconoce como ese estilo. Si después Franco pide volver a él, pasa a «no».
 
 **Con `taste-engine` conectado**
 8. Buscar referencias antes de fijar la dirección · Mejoró si una decisión concreta salió de una de ellas.
